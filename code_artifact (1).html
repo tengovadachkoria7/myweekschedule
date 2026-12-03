@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="ka" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ჩემი განრიგი — სწავლა, Gym და ფოკუსი</title>
+
+  <!-- Google Fonts: Noto Sans Georgian + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Georgian"', 'Inter', 'sans-serif'],
+            mono: ['Inter', 'monospace'],
+          },
+          colors: {
+            obsidian: '#090b10',
+            surface: '#121620',
+            surfaceHover: '#171c29',
+            borderSubtle: 'rgba(255,255,255,0.08)',
+            catSchool: '#3b82f6',
+            catTutor: '#a855f7',
+            catStudy: '#f59e0b',
+            catGym: '#10b981',
+            catRest: '#06b6d4',
+            catSleep: '#6366f1',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base obsidian styling and crisp scrollbars */
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #090b10;
+      color: #f1f5f9;
+      font-family: "Noto Sans Georgian", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090b10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+    /* Subtle glass card border */
+    .card-surface {
+      background: #121620;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .card-surface-hover:hover {
+      background: #161b28;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    /* Smooth progress ring */
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    /* Pulse animation for live indicator */
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .live-dot {
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-slate-100 selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- ==================== TOP NAVIGATION HEADER ==================== -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.08] bg-obsidian/85 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-blue-500/20 border border-white/10 flex items-center justify-center shadow-lg shadow-emerald-500/5">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">ჩემი განრიგი</h1>
+          <p id="headerDateTime" class="text-xs text-slate-400 font-medium mt-0.5">იტვირთება დრო...</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: 3-Day vs 4-Day Gym Toggle & Today Button -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Gym Mode Segmented Toggle -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-surface border border-white/[0.08]" role="group" aria-label="Gym რეჟიმი">
+          <button id="btnGym3" onclick="setGymMode(3)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer">
+            3 დღე Gym
+          </button>
+          <button id="btnGym4" onclick="setGymMode(4)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer">
+            4 დღე Gym
+          </button>
+        </div>
+
+        <!-- Jump to Today -->
+        <button onclick="jumpToToday()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-white/[0.08] text-xs font-semibold text-slate-200 transition-all cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+          დღეს
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 4-Tab Navigation -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar pb-2.5 pt-0.5" aria-label="ძირითადი ნავიგაცია">
+        <button data-tab="daily" onclick="switchTab('daily')" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          დღის გეგმა
+        </button>
+        <button data-tab="weekly" onclick="switchTab('weekly')" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+          კვირის რუკა
+        </button>
+        <button data-tab="focus" onclick="switchTab('focus')" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          ფოკუსი &amp; ანტი-სქროლი
+        </button>
+        <button data-tab="analytics" onclick="switchTab('analytics')" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          ბალანსი &amp; სტატისტიკა
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- LIVE REAL-TIME STATUS HERO CARD (Always visible on Daily view, compact & informative) -->
+    <section id="liveHeroSection" class="card-surface rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+      <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center relative z-10">
+        <!-- Current Block -->
+        <div class="lg:col-span-7 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
+              ახლა მიმდინარეობს
+            </span>
+            <span id="liveCurrentTimeRange" class="text-xs font-mono text-slate-400 font-semibold">--:-- – --:--</span>
+            <span id="liveCurrentCatBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md border"></span>
+          </div>
+          <div>
+            <h2 id="liveCurrentTitle" class="text-lg sm:text-xl font-bold text-white leading-snug">იტვირთება...</h2>
+            <p id="liveCurrentTip" class="text-xs sm:text-sm text-slate-400 mt-1"></p>
+          </div>
+          <!-- Progress Bar -->
+          <div class="space-y-1.5 pt-1">
+            <div class="flex items-center justify-between text-xs">
+              <span id="liveProgressPercent" class="font-semibold text-slate-300">0% გასულია</span>
+              <span id="liveRemainingText" class="font-semibold text-emerald-400">დარჩა -- წთ</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/[0.06] overflow-hidden">
+              <div id="liveProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="hidden lg:block lg:col-span-1 flex justify-center">
+          <div class="w-px h-24 bg-white/[0.08] mx-auto"></div>
+        </div>
+
+        <!-- Next Block -->
+        <div class="lg:col-span-4 bg-white/[0.03] border border-white/[0.06] rounded-xl p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">შემდეგი ბლოკი</span>
+            <span id="liveNextTime" class="text-xs font-mono font-semibold text-slate-300">--:--</span>
+          </div>
+          <p id="liveNextTitle" class="text-sm font-bold text-white leading-snug">—</p>
+          <p id="liveNextTip" class="text-xs text-slate-400 line-clamp-2"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: DAILY TIMELINE ==================== -->
+    <section id="view-daily" class="tab-view space-y-5">
+      <!-- Day Selector Pills + Progress Summary -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- 7 Day Pills -->
+        <div id="daySelector" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1"></div>
+
+        <!-- Daily Completion + Reset -->
+        <div class="flex items-center justify-between sm:justify-end gap-3">
+          <div class="flex items-center gap-2.5 card-surface rounded-xl px-3.5 py-2">
+            <div class="relative w-9 h-9 flex items-center justify-center">
+              <svg class="w-9 h-9" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3.5" />
+                <circle id="dailyRing" cx="18" cy="18" r="15" fill="none" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="94.25" class="progress-ring-circle" />
+              </svg>
+              <span id="dailyPercentText" class="absolute text-[10px] font-bold text-white">0%</span>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-white" id="dailyCompletedCount">0 / 0 შესრულებული</p>
+              <p class="text-[11px] text-slate-400" id="selectedDayLabel">დღის პროგრესი</p>
+            </div>
+          </div>
+
+          <button onclick="openResetModal()" class="px-3 py-2.5 rounded-xl bg-surface hover:bg-rose-500/15 border border-white/[0.08] hover:border-rose-500/30 text-xs font-semibold text-slate-300 hover:text-rose-300 transition-all cursor-pointer whitespace-nowrap">
+            დღის განულება
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="dailyCategoryFilters" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+      <!-- Timeline Blocks List -->
+      <div id="dailyTimelineList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: WEEKLY VISUAL MAP ==================== -->
+    <section id="view-weekly" class="tab-view hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">კვირის სრული რუკა</h2>
+          <p class="text-xs text-slate-400 mt-0.5">დააკლიკე ნებისმიერ ბლოკს, რომ გადახვიდე იმ დღის დეტალურ გეგმაზე</p>
+        </div>
+        <div id="weeklyCategoryFilters" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- 7-Column Responsive Grid -->
+      <div class="overflow-x-auto pb-3">
+        <div id="weeklyGrid" class="grid grid-cols-7 gap-3 min-w-[980px]"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: FOCUS TIMER & ANTI-SCROLL ==================== -->
+    <section id="view-focus" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: 40/10 Focus Timer -->
+        <div class="lg:col-span-6 card-surface rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-between space-y-5">
+          <div class="w-full flex items-center justify-between">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">ფოკუს-ტაიმერი</h2>
+              <p class="text-xs text-slate-400">ტელეფონი სხვა ოთახში — სრული კონცენტრაცია</p>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs font-bold text-amber-300">
+              სესიები: <span id="focusSessionsCount">0</span>
+            </div>
+          </div>
+
+          <!-- Presets -->
+          <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+            <button onclick="setTimerPreset(40, 10)" id="preset-40" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer">40/10 წთ (რეკომენდებული)</button>
+            <button onclick="setTimerPreset(25, 5)" id="preset-25" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer">25/5 წთ</button>
+            <button onclick="setTimerPreset(60, 10)" id="preset-60" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer">60/10 წთ</button>
+          </div>
+
+          <!-- Work / Break Switch -->
+          <div class="inline-flex p-1 rounded-xl bg-obsidian border border-white/[0.08]">
+            <button id="btnModeWork" onclick="setTimerPhase('work')" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">მეცადინეობა</button>
+            <button id="btnModeBreak" onclick="setTimerPhase('break')" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">შესვენება</button>
+          </div>
+
+          <!-- Circular SVG Progress Ring -->
+          <div class="relative w-56 h-56 flex items-center justify-center">
+            <svg class="w-56 h-56" viewBox="0 0 220 220">
+              <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10" />
+              <circle id="timerRing" cx="110" cy="110" r="96" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0" class="progress-ring-circle" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="timerPhaseLabel" class="text-xs font-semibold uppercase tracking-wider text-amber-400">ფოკუსი</span>
+              <span id="timerDisplay" class="text-5xl font-extrabold font-mono text-white tracking-tight mt-1">40:00</span>
+              <span id="timerSubHint" class="text-[11px] text-slate-400 mt-1.5">მზადაა დასაწყებად</span>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="flex items-center gap-3 w-full max-w-xs">
+            <button id="btnTimerToggle" onclick="toggleTimer()" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian font-bold text-sm transition-all cursor-pointer shadow-lg shadow-amber-500/20">
+              დაწყება
+            </button>
+            <button onclick="resetTimer()" class="px-4 py-3 rounded-xl bg-obsidian hover:bg-surfaceHover border border-white/[0.08] text-slate-300 font-semibold text-sm transition-all cursor-pointer">
+              თავიდან
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Anti-Scroll 4 Rules + Tomorrow's 3 Priorities -->
+        <div class="lg:col-span-6 space-y-6">
+          <!-- Anti-Scroll 4 Rules Daily Checklist -->
+          <div class="card-surface rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-white">ანტი-სქროლის 4 წესი</h2>
+                <p class="text-xs text-slate-400 mt-0.5">დღევანდელი დისციპლინის ჩექლისტი</p>
+              </div>
+              <span id="habitsScore" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-xs font-bold text-emerald-300">0 / 4</span>
+            </div>
+            <div id="antiScrollList" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Tomorrow's 3 Main Priorities -->
+          <div class="card-surface rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-white">ხვალინდელი 3 მთავარი პრიორიტეტი</h2>
+                <p class="text-xs text-slate-400 mt-0.5">5-წუთიანი რიტუალი 22:30-ზე — რომ ხვალ სიზარმაცე გაქრეს</p>
+              </div>
+              <span class="text-[11px] text-emerald-400 font-semibold" id="prioritySavedBadge">ავტომატურად ინახება</span>
+            </div>
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                <input id="prio-0" type="text" placeholder="მაგ: მათემატიკის 10 ამოცანა (17:15 ბლოკში)" oninput="savePriorities()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/[0.08] focus:border-amber-500/50 focus:outline-none text-sm text-white placeholder-slate-500 transition-colors" />
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-violet-500/15 border border-violet-500/30 text-violet-300 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                <input id="prio-1" type="text" placeholder="მაგ: ქართულის ტექსტის ანალიზი" oninput="savePriorities()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/[0.08] focus:border-violet-500/50 focus:outline-none text-sm text-white placeholder-slate-500 transition-colors" />
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                <input id="prio-2" type="text" placeholder="მაგ: Gym-ის ჩანთის ჩალაგება და 23:00-ზე ძილი" oninput="savePriorities()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/[0.08] focus:border-emerald-500/50 focus:outline-none text-sm text-white placeholder-slate-500 transition-colors" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ANALYTICS & STRATEGY ==================== -->
+    <section id="view-analytics" class="tab-view hidden space-y-6">
+      <!-- KPI Cards Grid -->
+      <div id="analyticsKpiGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+      <!-- 168-Hour Weekly Allocation Visualization -->
+      <div class="card-surface rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">კვირის 168 საათის განაწილება</h2>
+            <p class="text-xs text-slate-400 mt-0.5" id="analyticsModeSubtitle">რეჟიმი: 3 დღე Gym (ოპტიმალური ბალანსი)</p>
+          </div>
+          <span class="text-xs font-mono text-slate-400">ჯამი: 168.0 სთ (100%)</span>
+        </div>
+
+        <!-- Stacked Bar -->
+        <div id="stackedBar" class="w-full h-5 rounded-full overflow-hidden flex bg-obsidian border border-white/[0.06]"></div>
+
+        <!-- Detailed Horizontal Bars -->
+        <div id="analyticsBars" class="space-y-3.5 pt-1"></div>
+      </div>
+
+      <!-- Strategy Cards: Monday Split + Height & Gym 3 Golden Rules -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Monday Homework Distribution -->
+        <div class="card-surface rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-white">ორშაბათის დავალებების გადანაწილება</h3>
+              <p class="text-xs text-slate-400">როგორ ავირიდოთ კვირა საღამოს გადატვირთვა</p>
+            </div>
+          </div>
+          <div class="space-y-3 text-sm text-slate-300">
+            <div class="p-3.5 rounded-xl bg-obsidian border border-white/[0.06] flex items-start gap-3">
+              <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 font-mono text-xs font-bold shrink-0">შაბ 13:30–15:00</span>
+              <div>
+                <p class="font-semibold text-white text-xs sm:text-sm">ნაწილი 1: 3–4 საგანი</p>
+                <p class="text-xs text-slate-400 mt-0.5">დილის Gym-ის და სადილის შემდეგ აკეთებ ორშაბათის სკოლის ნახევარს.</p>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-obsidian border border-white/[0.06] flex items-start gap-3">
+              <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 font-mono text-xs font-bold shrink-0">კვი 10:00–12:00</span>
+              <div>
+                <p class="font-semibold text-white text-xs sm:text-sm">ნაწილი 2: დარჩენილი 3–4 საგანი</p>
+                <p class="text-xs text-slate-400 mt-0.5">სუფთა დილის გონებაზე ასრულებ დარჩენილს — კვირა საღამო (18:00-დან) სრულად თავისუფალია!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Height Growth & Gym 3 Golden Rules -->
+        <div class="card-surface rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-white">სიმაღლეში ზრდისა და Gym-ის 3 ოქროს წესი</h3>
+              <p class="text-xs text-slate-400">მაქსიმალური შედეგი გადაწვის გარეშე</p>
+            </div>
+          </div>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+            <li class="p-3 rounded-xl bg-obsidian border border-white/[0.06] flex items-start gap-3">
+              <span class="text-indigo-400 font-bold">01</span>
+              <span><strong class="text-white">8.5–9 საათი ძილი (23:00–08:00):</strong> ზრდის ჰორმონის პიკი ღრმა ძილშია — ეს შენი მთავარი „ვარჯიშია“.</span>
+            </li>
+            <li class="p-3 rounded-xl bg-obsidian border border-white/[0.06] flex items-start gap-3">
+              <span class="text-emerald-400 font-bold">02</span>
+              <span><strong class="text-white">60–75 წთ ფოკუსირებული ვარჯიში + ღერძი:</strong> წონებთან მუშაობის შემდეგ 5–10 წუთი ღერძზე ჩამოკიდება და გაწელვა ხერხემლის განტვირთვისთვის.</span>
+            </li>
+            <li class="p-3 rounded-xl bg-obsidian border border-white/[0.06] flex items-start gap-3">
+              <span class="text-cyan-400 font-bold">03</span>
+              <span><strong class="text-white">ცილოვანი წახემსება ვარჯიშის შემდეგ:</strong> ხაჭო, კვერცხი, ბანანი ან სენდვიჩი 17:00-ზე, რომ კუნთი აღდგეს და რეპეტიტორზე ენერგია გეყოს.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: PERSONAL BLOCK NOTE ==================== -->
+  <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="card-surface rounded-2xl w-full max-w-md p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="noteModalTime" class="text-xs font-mono font-semibold text-emerald-400"></span>
+          <h3 id="noteModalTitle" class="text-base font-bold text-white mt-0.5">ბლოკის შენიშვნა</h3>
+        </div>
+        <button onclick="closeNoteModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p id="noteModalTip" class="text-xs text-slate-400 bg-obsidian p-3 rounded-xl border border-white/[0.06]"></p>
+      <div class="space-y-1.5">
+        <label for="noteTextarea" class="text-xs font-semibold text-slate-300">ჩემი შენიშვნა (მაგ: დავალების გვერდები, ამოცანის ნომრები):</label>
+        <textarea id="noteTextarea" rows="4" placeholder="ჩაწერე კონკრეტული დავალება ან შენიშვნა..." class="w-full p-3 rounded-xl bg-obsidian border border-white/[0.08] focus:border-emerald-500/50 focus:outline-none text-sm text-white placeholder-slate-500 resize-none"></textarea>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button onclick="clearBlockNote()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:bg-rose-500/15 transition-colors cursor-pointer">წაშლა</button>
+        <button onclick="closeNoteModal()" class="px-4 py-2 rounded-xl bg-obsidian border border-white/[0.08] text-xs font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer">გაუქმება</button>
+        <button onclick="saveBlockNote()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian text-xs font-bold transition-colors cursor-pointer">შენახვა</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RESET CONFIRMATION (NO NATIVE confirm()) ==================== -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="card-surface rounded-2xl w-full max-w-sm p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-white">დღის განულება</h3>
+          <p class="text-xs text-slate-400 mt-0.5">ნამდვილად გსურს ამ დღის მონიშნული ბლოკების გასუფთავება?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-obsidian border border-white/[0.08] text-xs font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer">გაუქმება</button>
+        <button onclick="confirmResetDay()" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold transition-colors cursor-pointer">დიახ, განულება</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CATEGORIES & SEMANTIC COLOR PALETTE
+    // =========================================================================
+    const CATEGORIES = {
+      school: {
+        id: 'school',
+        label: 'სკოლა',
+        hex: '#3b82f6',
+        bg: 'bg-blue-500/12',
+        border: 'border-blue-500/30',
+        text: 'text-blue-400',
+        dot: 'bg-blue-500',
+        bar: 'bg-blue-500',
+      },
+      tutor: {
+        id: 'tutor',
+        label: 'რეპეტიტორი',
+        hex: '#a855f7',
+        bg: 'bg-purple-500/12',
+        border: 'border-purple-500/30',
+        text: 'text-purple-400',
+        dot: 'bg-purple-500',
+        bar: 'bg-purple-500',
+      },
+      study: {
+        id: 'study',
+        label: 'მეცადინეობა',
+        hex: '#f59e0b',
+        bg: 'bg-amber-500/12',
+        border: 'border-amber-500/30',
+        text: 'text-amber-400',
+        dot: 'bg-amber-500',
+        bar: 'bg-amber-500',
+      },
+      gym: {
+        id: 'gym',
+        label: 'Gym',
+        hex: '#10b981',
+        bg: 'bg-emerald-500/12',
+        border: 'border-emerald-500/30',
+        text: 'text-emerald-400',
+        dot: 'bg-emerald-500',
+        bar: 'bg-emerald-500',
+      },
+      rest: {
+        id: 'rest',
+        label: 'კვება / დასვენება',
+        hex: '#06b6d4',
+        bg: 'bg-cyan-500/12',
+        border: 'border-cyan-500/30',
+        text: 'text-cyan-400',
+        dot: 'bg-cyan-500',
+        bar: 'bg-cyan-500',
+      },
+      sleep: {
+        id: 'sleep',
+        label: 'ძილი',
+        hex: '#6366f1',
+        bg: 'bg-indigo-500/12',
+        border: 'border-indigo-500/30',
+        text: 'text-indigo-400',
+        dot: 'bg-indigo-500',
+        bar: 'bg-indigo-500',
+      },
+    };
+
+    // =========================================================================
+    // 2. EXACT 7-DAY SCHEDULE DATA (Monday = 0 ... Sunday = 6)
+    // =========================================================================
+    const DAYS_META = [
+      { idx: 0, short: 'ორშ', full: 'ორშაბათი' },
+      { idx: 1, short: 'სამ', full: 'სამშაბათი' },
+      { idx: 2, short: 'ოთხ', full: 'ოთხშაბათი' },
+      { idx: 3, short: 'ხუთ', full: 'ხუთშაბათი' },
+      { idx: 4, short: 'პარ', full: 'პარასკევი' },
+      { idx: 5, short: 'შაბ', full: 'შაბათი' },
+      { idx: 6, short: 'კვი', full: 'კვირა' },
+    ];
+
+    const BASE_SCHEDULE = {
+      0: [
+        { id: 'mon-1', start: '08:00', end: '09:00', cat: 'rest', title: 'ადგომა, საუზმე და მომზადება', tip: 'დაიწყე წყლით და ცილოვანი საუზმით' },
+        { id: 'mon-2', start: '09:00', end: '14:15', cat: 'school', title: 'სკოლა (7 გაკვეთილი)', tip: 'გაკვეთილზე მაქსიმალურად გაიგე მასალა, სახლში ნაკლები დრო დაგეხარჯება' },
+        { id: 'mon-3', start: '14:15', end: '15:00', cat: 'rest', title: 'სადილი და მოკლე დასვენება', tip: 'ლოგინზე არ დაწვე! დაისვენე მაგიდასთან ან გაიარე 5 წუთი' },
+        { id: 'mon-4', start: '15:00', end: '15:45', cat: 'study', title: 'სამშაბათის სკოლის დავალებები (ნაწილი 1)', tip: 'აიღე 1–2 რთული საგანი, ტელეფონი სხვა ოთახში' },
+        { id: 'mon-5', start: '16:00', end: '17:00', cat: 'tutor', title: 'ინგლისური (პერსონალური მასწავლებელი)', tip: '1 საათი ინტენსიური მუშაობა' },
+        { id: 'mon-6', start: '17:15', end: '18:45', cat: 'study', title: 'სამშაბათის ქართულის დავალება', tip: '40/10 ტაიმერით — 2 სრული ფოკუს-ბლოკი' },
+        { id: 'mon-7', start: '19:00', end: '21:00', cat: 'tutor', title: 'მათემატიკა (პერსონალური მასწავლებელი)', tip: '2 საათი — წინასწარ მოინიშნე გაუგებარი ამოცანები' },
+        { id: 'mon-8', start: '21:00', end: '21:30', cat: 'rest', title: 'ვახშამი', tip: 'მსუბუქი, ნოყიერი ვახშამი' },
+        { id: 'mon-9', start: '21:30', end: '22:30', cat: 'study', title: 'სამშაბათის სკოლის დავალებები (ნაწილი 2)', tip: 'მარტივი საგნები დასასრულებლად' },
+        { id: 'mon-10', start: '22:30', end: '23:00', cat: 'rest', title: 'ხვალინდელი 3 პრიორიტეტი და ძილისთვის მომზადება', tip: 'ტელეფონი გვერდით გადადე 22:45-ზე' },
+        { id: 'mon-11', start: '23:00', end: '08:00', cat: 'sleep', title: 'ძილი (9 საათი)', tip: 'ზრდის ჰორმონი ყველაზე აქტიურად ღრმა ძილში გამოიყოფა' },
+      ],
+      1: [
+        { id: 'tue-1', start: '08:00', end: '09:00', cat: 'rest', title: 'ადგომა, საუზმე', tip: 'ჩაალაგე Gym-ის ჩანთა წინასწარ' },
+        { id: 'tue-2', start: '09:00', end: '14:15', cat: 'school', title: 'სკოლა (7 გაკვეთილი)', tip: 'დალიე საკმარისი წყალი ვარჯიშამდე' },
+        { id: 'tue-3', start: '14:15', end: '15:00', cat: 'rest', title: 'სადილი და მომზადება Gym-ისთვის', tip: 'ენერგიული სადილი (ნახშირწყლები + ცილა)' },
+        { id: 'tue-4', start: '15:00', end: '17:00', cat: 'gym', title: 'GYM — ვარჯიში 1', tip: 'გზა + გახურება + 60–75 წთ ვარჯიში + 5 წთ ღერძზე ჩამოკიდება/გაწელვა + შხაპი' },
+        { id: 'tue-5', start: '17:00', end: '17:30', cat: 'rest', title: 'ცილოვანი წახემსება და აღდგენა', tip: 'ხაჭო, კვერცხი, ბანანი ან სენდვიჩი კუნთის აღსადგენად' },
+        { id: 'tue-6', start: '17:30', end: '18:45', cat: 'study', title: 'ოთხშაბათის მათემატიკა და ინგლისური', tip: 'ვარჯიშის შემდეგ ტვინი უკეთ კონცენტრირდება — გამოიყენე 40/10 ბლოკი' },
+        { id: 'tue-7', start: '19:00', end: '21:00', cat: 'tutor', title: 'ქართული (პერსონალური მასწავლებელი)', tip: '2 საათი' },
+        { id: 'tue-8', start: '21:00', end: '21:30', cat: 'rest', title: 'ვახშამი', tip: 'ცილით მდიდარი ვახშამი აღდგენისთვის' },
+        { id: 'tue-9', start: '21:30', end: '22:30', cat: 'study', title: 'ოთხშაბათის სკოლის დავალებები', tip: 'ოთხშაბათს 6 გაკვეთილია — დახურე მსუბუქი საგნები' },
+        { id: 'tue-10', start: '23:00', end: '08:00', cat: 'sleep', title: 'ძილი (9 საათი)', tip: 'კუნთი და ძვალი იზრდება სწორედ ძილში' },
+      ],
+      2: [
+        { id: 'wed-1', start: '08:00', end: '09:00', cat: 'rest', title: 'ადგომა, საუზმე', tip: 'მსუბუქი გაწელვა გაღვიძებისას' },
+        { id: 'wed-2', start: '09:00', end: '13:30', cat: 'school', title: 'სკოლა (6 გაკვეთილი)', tip: 'შედარებით მოკლე სასკოლო დღე' },
+        { id: 'wed-3', start: '13:30', end: '14:15', cat: 'rest', title: 'სადილი და მოკლე დასვენება', tip: 'ლოგინზე არ დაწვე!' },
+        { id: 'wed-4', start: '14:15', end: '15:45', cat: 'study', title: 'ხუთშაბათის ქართულის დავალება', tip: 'ტელეფონი სხვა ოთახში, 2x40 წუთი' },
+        { id: 'wed-5', start: '16:00', end: '17:00', cat: 'tutor', title: 'ინგლისური (პერსონალური მასწავლებელი)', tip: '1 საათი' },
+        { id: 'wed-6', start: '17:15', end: '18:45', cat: 'study', title: 'ხუთშაბათის სკოლის დავალებები', tip: 'მოიშორე სკოლის საქმეები საღამომდე' },
+        { id: 'wed-7', start: '19:00', end: '21:00', cat: 'tutor', title: 'მათემატიკა (პერსონალური მასწავლებელი)', tip: '2 საათი' },
+        { id: 'wed-8', start: '21:00', end: '21:30', cat: 'rest', title: 'ვახშამი', tip: 'დამსახურებული დასვენება' },
+        { id: 'wed-9', start: '21:30', end: '22:15', cat: 'study', title: 'დარჩენილი წვრილმანების გადახედვა', tip: 'მხოლოდ სწრაფი შემოწმება' },
+        { id: 'wed-10', start: '22:15', end: '23:00', cat: 'rest', title: 'თავისუფალი დრო და ძილისთვის მომზადება', tip: 'დღეს სწავლა ადრე მორჩა' },
+        { id: 'wed-11', start: '23:00', end: '08:00', cat: 'sleep', title: 'ძილი (9 საათი)', tip: 'აღდგენა ხვალინდელი Gym-ისთვის' },
+      ],
+      3: [
+        { id: 'thu-1', start: '08:00', end: '09:00', cat: 'rest', title: 'ადგომა, საუზმე', tip: 'ჩაალაგე Gym-ის ეკიპირება' },
+        { id: 'thu-2', start: '09:00', end: '13:30', cat: 'school', title: 'სკოლა (6 გაკვეთილი)', tip: 'ადრე მთავრდება — იდეალური დღე ვარჯიშისთვის' },
+        { id: 'thu-3', start: '13:30', end: '14:30', cat: 'rest', title: 'სადილი და დასვენება', tip: 'ნოყიერი სადილი ვარჯიშამდე 60 წუთით ადრე' },
+        { id: 'thu-4', start: '14:30', end: '16:30', cat: 'gym', title: 'GYM — ვარჯიში 2', tip: 'გზა + გახურება + 60–75 წთ ვარჯიში + გაწელვა/ღერძი + შხაპი' },
+        { id: 'thu-5', start: '16:30', end: '17:00', cat: 'rest', title: 'ცილოვანი წახემსება', tip: 'აღადგინე ენერგია მათემატიკის წინ' },
+        { id: 'thu-6', start: '17:00', end: '18:45', cat: 'study', title: 'პარასკევის მათემატიკის დავალება', tip: 'ჯერ რთული ამოცანები, ტელეფონის გარეშე' },
+        { id: 'thu-7', start: '19:00', end: '21:00', cat: 'tutor', title: 'ქართული (პერსონალური მასწავლებელი)', tip: '2 საათი' },
+        { id: 'thu-8', start: '21:00', end: '21:30', cat: 'rest', title: 'ვახშამი', tip: 'ცილოვანი ვახშამი' },
+        { id: 'thu-9', start: '21:30', end: '22:30', cat: 'study', title: 'პარასკევის სკოლის დავალებები', tip: 'დაასრულე კვირის ბოლო სასკოლო დღის საგნები' },
+        { id: 'thu-10', start: '23:00', end: '08:00', cat: 'sleep', title: 'ძილი (9 საათი)', tip: 'სრულფასოვანი აღდგენა' },
+      ],
+      4: [
+        { id: 'fri-1', start: '08:00', end: '09:00', cat: 'rest', title: 'ადგომა, საუზმე', tip: 'კვირის ბოლო სასკოლო დღე!' },
+        { id: 'fri-2', start: '09:00', end: '14:15', cat: 'school', title: 'სკოლა (7 გაკვეთილი)', tip: 'მოინიშნე ორშაბათის დავალებები, რომ შაბათ-კვირას გადაანაწილო' },
+        { id: 'fri-3', start: '14:15', end: '15:00', cat: 'rest', title: 'სადილი და დასვენება', tip: 'მოკლე გადატვირთვა' },
+        { id: 'fri-4', start: '15:00', end: '16:30', cat: 'study', title: 'შაბათის ინგლისური + მათემატიკის გამეორება', tip: 'წინასწარ მოიშორე შაბათის საქმე' },
+        { id: 'fri-5', start: '16:30', end: '18:45', cat: 'rest', title: 'სრული განტვირთვა', tip: '3-დღიანი Gym რეჟიმი — დაისვენე და აღიდგინე ძალები' },
+        { id: 'fri-6', start: '19:00', end: '21:00', cat: 'tutor', title: 'მათემატიკა (პერსონალური მასწავლებელი)', tip: '2 საათი' },
+        { id: 'fri-7', start: '21:00', end: '21:30', cat: 'rest', title: 'ვახშამი', tip: 'თავისუფალი პარასკევის საღამო იწყება' },
+        { id: 'fri-8', start: '21:30', end: '23:30', cat: 'rest', title: 'თავისუფალი საღამო და ჰობი', tip: 'დამსახურებული დასვენება' },
+        { id: 'fri-9', start: '23:30', end: '09:00', cat: 'sleep', title: 'ძილი (9.5 საათი)', tip: 'ღრმა აღდგენა შაბათის დილისთვის' },
+      ],
+      5: [
+        { id: 'sat-1', start: '09:00', end: '10:00', cat: 'rest', title: 'ადგომა და ნოყიერი საუზმე', tip: 'დამატებითი ძილი და სუფთა ენერგია' },
+        { id: 'sat-2', start: '10:30', end: '12:30', cat: 'gym', title: 'GYM — ვარჯიში 3', tip: 'დილის ვარჯიში სუფთა ენერგიაზე — ყველაზე პროდუქტიული სესია' },
+        { id: 'sat-3', start: '12:30', end: '13:30', cat: 'rest', title: 'სადილი და დასვენება', tip: 'სრულფასოვანი კვება ვარჯიშის შემდეგ' },
+        { id: 'sat-4', start: '13:30', end: '15:00', cat: 'study', title: 'ორშაბათის სკოლა (ნაწილი 1: 3–4 საგანი)', tip: 'გადაანაწილე ტვირთი — კვირას საღამოს თავისუფალი იქნები!' },
+        { id: 'sat-5', start: '15:15', end: '16:45', cat: 'study', title: 'კვირის ქართულის დავალება', tip: '40/10 ბლოკებით, ტელეფონის გარეშე' },
+        { id: 'sat-6', start: '17:00', end: '18:00', cat: 'tutor', title: 'ინგლისური (პერსონალური მასწავლებელი)', tip: '1 საათი' },
+        { id: 'sat-7', start: '18:00', end: '23:30', cat: 'rest', title: 'სრულად თავისუფალი საღამო', tip: 'მეგობრები, დასვენება, გართობა' },
+        { id: 'sat-8', start: '23:30', end: '09:00', cat: 'sleep', title: 'ძილი (9.5 საათი)', tip: 'აღდგენა' },
+      ],
+      6: [
+        { id: 'sun-1', start: '09:00', end: '10:00', cat: 'rest', title: 'ადგომა, საუზმე', tip: 'მშვიდი დილა' },
+        { id: 'sun-2', start: '10:00', end: '12:00', cat: 'study', title: 'ორშაბათის სკოლა (ნაწილი 2: დარჩენილი 3–4 საგანი)', tip: 'დილის საათებში ტვინი ყველაზე სწრაფად ითვისებს' },
+        { id: 'sun-3', start: '12:00', end: '13:00', cat: 'rest', title: 'სადილი და დასვენება', tip: 'შესვენება' },
+        { id: 'sun-4', start: '13:00', end: '14:30', cat: 'study', title: 'ორშაბათის მათემატიკა და ინგლისური', tip: 'მოამზადე ორშაბათის ორივე რეპეტიტორი წინასწარ' },
+        { id: 'sun-5', start: '14:30', end: '15:45', cat: 'rest', title: 'დასვენება და ქართულის გადახედვა', tip: 'მსუბუქი გამეორება გაკვეთილამდე' },
+        { id: 'sun-6', start: '16:00', end: '18:00', cat: 'tutor', title: 'ქართული (პერსონალური მასწავლებელი)', tip: '2 საათი' },
+        { id: 'sun-7', start: '18:00', end: '22:30', cat: 'rest', title: 'ვახშამი, თავისუფალი დრო, ჩანთის ჩალაგება', tip: 'კვირა საღამო სრულად თავისუფალია!' },
+        { id: 'sun-8', start: '22:30', end: '23:00', cat: 'rest', title: 'ორშაბათის 3 პრიორიტეტის დაგეგმვა', tip: 'მოემზადე ახალი კვირისთვის' },
+        { id: 'sun-9', start: '23:00', end: '08:00', cat: 'sleep', title: 'ძილი (9 საათი)', tip: 'ძილი ზუსტად 23:00-ზე' },
+      ],
+    };
+
+    const ANTI_SCROLL_RULES = [
+      { id: 'rule-bed', text: 'ლოგინზე არ დავწექი 22:30-მდე' },
+      { id: 'rule-phone', text: 'სწავლისას ტელეფონი სხვა ოთახში მქონდა' },
+      { id: 'rule-sleep', text: '23:00-ზე დაძინება (ზრდის ჰორმონისთვის)' },
+      { id: 'rule-gym', text: 'Gym / გაწელვა და ღერძზე ჩამოკიდება შესრულებულია' },
+    ];
+
+    // =========================================================================
+    // 3. STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'student_schedule_app_v1';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+      return {
+        gymMode: 3,
+        completedBlocks: {}, // { blockId: true }
+        blockNotes: {},      // { blockId: "text" }
+        habitsByDate: {},    // { "YYYY-MM-DD": { ruleId: true } }
+        priorities: ['', '', ''],
+        focusSessions: 0,
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    let appState = loadState();
+    let activeTab = 'daily';
+    let selectedDayIdx = getTodayIndex();
+    let dailyCategoryFilter = 'all';
+    let weeklyCategoryFilter = 'all';
+    let currentEditingBlockId = null;
+
+    // =========================================================================
+    // 4. TIME & SCHEDULE HELPERS
+    // =========================================================================
+    function getTodayIndex() {
+      // JS getDay(): 0=Sun, 1=Mon... -> Convert to 0=Mon...6=Sun
+      const d = new Date().getDay();
+      return d === 0 ? 6 : d - 1;
+    }
+
+    function getTodayDateKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function timeToMinutes(t) {
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function getDaySchedule(dayIdx) {
+      // Clone and apply 4-day Gym mode override on Friday (dayIdx === 4)
+      const list = BASE_SCHEDULE[dayIdx].map(item => ({ ...item }));
+      if (dayIdx === 4 && appState.gymMode === 4) {
+        const idx = list.findIndex(b => b.id === 'fri-5');
+        if (idx !== -1) {
+          list[idx] = {
+            id: 'fri-5',
+            start: '16:30',
+            end: '18:30',
+            cat: 'gym',
+            title: 'GYM — ვარჯიში 4',
+            tip: 'მეოთხე სავარჯიშო დღე — გზა + 60–75 წთ ვარჯიში + გაწელვა + შხაპი',
+          };
+        }
+      }
+      return list;
+    }
+
+    function isGymDay(dayIdx) {
+      return getDaySchedule(dayIdx).some(b => b.cat === 'gym');
+    }
+
+    // =========================================================================
+    // 5. LIVE REAL-TIME HERO STATUS
+    // =========================================================================
+    function updateLiveHero() {
+      const now = new Date();
+      const todayIdx = getTodayIndex();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+
+      // Update header clock
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      document.getElementById('headerDateTime').textContent = `${DAYS_META[todayIdx].full} • ${timeStr}`;
+
+      const schedule = getDaySchedule(todayIdx);
+      let currentBlock = null;
+      let nextBlock = null;
+      let progressPct = 0;
+      let remainingMins = 0;
+
+      // Check if we are in early morning sleep (00:00 to first block start)
+      const firstStart = timeToMinutes(schedule[0].start);
+      if (nowMins < firstStart) {
+        const prevDayIdx = todayIdx === 0 ? 6 : todayIdx - 1;
+        const prevSchedule = getDaySchedule(prevDayIdx);
+        currentBlock = prevSchedule[prevSchedule.length - 1]; // sleep block
+        nextBlock = schedule[0];
+        const sleepStart = timeToMinutes(currentBlock.start);
+        const totalSleep = (24 * 60 - sleepStart) + firstStart;
+        const elapsed = (24 * 60 - sleepStart) + nowMins;
+        progressPct = Math.min(100, Math.max(0, Math.round((elapsed / totalSleep) * 100)));
+        remainingMins = firstStart - nowMins;
+      } else {
+        for (let i = 0; i < schedule.length; i++) {
+          const b = schedule[i];
+          const s = timeToMinutes(b.start);
+          let e = timeToMinutes(b.end);
+          if (e <= s) e += 24 * 60; // overnight sleep
+
+          if (nowMins >= s && nowMins < e) {
+            currentBlock = b;
+            nextBlock = schedule[i + 1] || getDaySchedule((todayIdx + 1) % 7)[0];
+            const total = e - s;
+            const elapsed = nowMins - s;
+            progressPct = Math.min(100, Math.max(0, Math.round((elapsed / total) * 100)));
+            remainingMins = e - nowMins;
+            break;
+          }
+          // If in a small 15-min transition gap between blocks
+          if (nowMins < s) {
+            currentBlock = {
+              start: i > 0 ? schedule[i - 1].end : '00:00',
+              end: b.start,
+              cat: 'rest',
+              title: 'გარდამავალი შესვენება / მომზადება',
+              tip: 'მოემზადე შემდეგი ბლოკისთვის, დალიე წყალი',
+            };
+            nextBlock = b;
+            const gapStart = timeToMinutes(currentBlock.start);
+            const total = Math.max(1, s - gapStart);
+            progressPct = Math.min(100, Math.max(0, Math.round(((nowMins - gapStart) / total) * 100)));
+            remainingMins = s - nowMins;
+            break;
+          }
+        }
+      }
+
+      if (!currentBlock) {
+        currentBlock = schedule[schedule.length - 1];
+        nextBlock = getDaySchedule((todayIdx + 1) % 7)[0];
+      }
+
+      const catMeta = CATEGORIES[currentBlock.cat] || CATEGORIES.rest;
+      document.getElementById('liveCurrentTimeRange').textContent = `${currentBlock.start} – ${currentBlock.end}`;
+      const badgeEl = document.getElementById('liveCurrentCatBadge');
+      badgeEl.textContent = catMeta.label;
+      badgeEl.className = `text-[11px] font-semibold px-2 py-0.5 rounded-md border ${catMeta.bg} ${catMeta.border} ${catMeta.text}`;
+
+      document.getElementById('liveCurrentTitle').textContent = currentBlock.title;
+      document.getElementById('liveCurrentTip').textContent = currentBlock.tip;
+      document.getElementById('liveProgressPercent').textContent = `${progressPct}% გასულია`;
+
+      const hrs = Math.floor(remainingMins / 60);
+      const mins = remainingMins % 60;
+      const remLabel = hrs > 0 ? `დარჩა ${hrs} სთ ${mins} წთ` : `დარჩა ${mins} წთ`;
+      document.getElementById('liveRemainingText').textContent = remLabel;
+      document.getElementById('liveProgressBar').style.width = `${progressPct}%`;
+
+      if (nextBlock) {
+        document.getElementById('liveNextTime').textContent = `${nextBlock.start} – ${nextBlock.end}`;
+        document.getElementById('liveNextTitle').textContent = nextBlock.title;
+        document.getElementById('liveNextTip').textContent = nextBlock.tip;
+      }
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION & GYM MODE TOGGLE
+    // =========================================================================
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+
+      // Show Live Hero only on Daily view for clean focus on other tabs
+      document.getElementById('liveHeroSection').classList.toggle('hidden', tab !== 'daily');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = `tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
+          isActive
+            ? 'bg-white/10 text-white border border-white/15 shadow-sm'
+            : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] border border-transparent'
+        }`;
+      });
+
+      if (tab === 'weekly') renderWeeklyMap();
+      if (tab === 'analytics') renderAnalytics();
+    }
+
+    function setGymMode(mode) {
+      appState.gymMode = mode;
+      saveState();
+      updateGymToggleUI();
+      updateLiveHero();
+      renderDaySelector();
+      renderDailyTimeline();
+      if (activeTab === 'weekly') renderWeeklyMap();
+      if (activeTab === 'analytics') renderAnalytics();
+    }
+
+    function updateGymToggleUI() {
+      const b3 = document.getElementById('btnGym3');
+      const b4 = document.getElementById('btnGym4');
+      const activeCls = 'bg-emerald-500 text-obsidian shadow-sm';
+      const inactiveCls = 'text-slate-400 hover:text-white';
+      b3.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${appState.gymMode === 3 ? activeCls : inactiveCls}`;
+      b4.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${appState.gymMode === 4 ? activeCls : inactiveCls}`;
+    }
+
+    function jumpToToday() {
+      selectedDayIdx = getTodayIndex();
+      switchTab('daily');
+      renderDaySelector();
+      renderDailyTimeline();
+    }
+
+    // =========================================================================
+    // 7. VIEW 1: DAILY TIMELINE RENDERING
+    // =========================================================================
+    function renderDaySelector() {
+      const container = document.getElementById('daySelector');
+      const todayIdx = getTodayIndex();
+      container.innerHTML = DAYS_META.map(d => {
+        const isSelected = d.idx === selectedDayIdx;
+        const isToday = d.idx === todayIdx;
+        const hasGym = isGymDay(d.idx);
+        return `
+          <button onclick="selectDay(${d.idx})" class="relative flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer shrink-0 ${
+            isSelected
+              ? 'bg-white text-obsidian shadow-md'
+              : 'bg-surface hover:bg-surfaceHover text-slate-300 border border-white/[0.08]'
+          }">
+            ${isToday ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-600' : 'bg-emerald-400'}"></span>` : ''}
+            <span>${d.short}</span>
+            ${hasGym ? `<svg class="w-3.5 h-3.5 ${isSelected ? 'text-emerald-700' : 'text-emerald-400'}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" title="Gym დღე"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDay(idx) {
+      selectedDayIdx = idx;
+      renderDaySelector();
+      renderDailyTimeline();
+    }
+
+    function renderCategoryFilters(containerId, activeFilter, onClickFnName) {
+      const container = document.getElementById(containerId);
+      const items = [
+        { id: 'all', label: 'ყველა', dot: 'bg-slate-300' },
+        ...Object.values(CATEGORIES),
+      ];
+      container.innerHTML = items.map(c => {
+        const isActive = activeFilter === c.id;
+        return `
+          <button onclick="${onClickFnName}('${c.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border ${
+            isActive
+              ? 'bg-white/12 text-white border-white/25'
+              : 'bg-surface/60 text-slate-400 border-white/[0.06] hover:text-slate-200'
+          }">
+            <span class="w-2 h-2 rounded-full ${c.dot}"></span>
+            ${c.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setDailyFilter(cat) {
+      dailyCategoryFilter = cat;
+      renderCategoryFilters('dailyCategoryFilters', dailyCategoryFilter, 'setDailyFilter');
+      renderDailyTimeline();
+    }
+
+    function renderDailyTimeline() {
+      const schedule = getDaySchedule(selectedDayIdx);
+      const totalCount = schedule.length;
+      const doneCount = schedule.filter(b => appState.completedBlocks[b.id]).length;
+      const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+
+      // Update completion ring
+      const circumference = 94.25;
+      document.getElementById('dailyRing').style.strokeDashoffset = circumference - (pct / 100) * circumference;
+      document.getElementById('dailyPercentText').textContent = `${pct}%`;
+      document.getElementById('dailyCompletedCount').textContent = `${doneCount} / ${totalCount} შესრულებული`;
+      document.getElementById('selectedDayLabel').textContent = `${DAYS_META[selectedDayIdx].full} — პროგრესი`;
+
+      const filtered = dailyCategoryFilter === 'all'
+        ? schedule
+        : schedule.filter(b => b.cat === dailyCategoryFilter);
+
+      const listEl = document.getElementById('dailyTimelineList');
+      listEl.innerHTML = filtered.map(b => {
+        const cat = CATEGORIES[b.cat];
+        const isDone = !!appState.completedBlocks[b.id];
+        const note = appState.blockNotes[b.id] || '';
+        return `
+          <div class="group card-surface card-surface-hover rounded-2xl p-3.5 sm:p-4 transition-all duration-200 ${isDone ? 'opacity-65' : ''}">
+            <div class="flex items-start gap-3 sm:gap-4">
+              <!-- Checkbox -->
+              <button onclick="toggleBlockDone('${b.id}')" aria-label="მონიშვნა" class="mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                isDone
+                  ? 'bg-emerald-500 border-emerald-500 text-obsidian'
+                  : 'border-white/20 hover:border-emerald-400 bg-obsidian'
+              }">
+                ${isDone ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
+              </button>
+
+              <!-- Time + Category Color Bar -->
+              <div class="hidden sm:flex flex-col items-end w-24 shrink-0 pt-0.5">
+                <span class="text-xs font-mono font-bold text-slate-200">${b.start}</span>
+                <span class="text-[11px] font-mono text-slate-500">${b.end}</span>
+              </div>
+
+              <div class="w-1 self-stretch rounded-full ${cat.bar} shrink-0"></div>
+
+              <!-- Content -->
+              <div class="flex-1 min-w-0 cursor-pointer" onclick="openNoteModal('${b.id}')">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="sm:hidden text-xs font-mono font-bold text-slate-300">${b.start}–${b.end}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${cat.bg} ${cat.border} ${cat.text}">${cat.label}</span>
+                  ${note ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/10 text-slate-200">📝 შენიშვნა</span>` : ''}
+                </div>
+                <h3 class="text-sm sm:text-base font-bold text-white mt-1 ${isDone ? 'line-through text-slate-400' : ''}">${b.title}</h3>
+                <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">${b.tip}</p>
+                ${note ? `<div class="mt-2 p-2.5 rounded-xl bg-obsidian border border-white/[0.06] text-xs text-emerald-200/90 whitespace-pre-wrap">${escapeHtml(note)}</div>` : ''}
+              </div>
+
+              <!-- Note Edit Icon -->
+              <button onclick="openNoteModal('${b.id}')" title="შენიშვნის დამატება" class="p-2 rounded-xl text-slate-500 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleBlockDone(blockId) {
+      appState.completedBlocks[blockId] = !appState.completedBlocks[blockId];
+      if (!appState.completedBlocks[blockId]) delete appState.completedBlocks[blockId];
+      saveState();
+      renderDailyTimeline();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // 8. BLOCK NOTE & RESET MODALS
+    // =========================================================================
+    function openNoteModal(blockId) {
+      const schedule = getDaySchedule(selectedDayIdx);
+      const block = schedule.find(b => b.id === blockId);
+      if (!block) return;
+      currentEditingBlockId = blockId;
+      document.getElementById('noteModalTime').textContent = `${DAYS_META[selectedDayIdx].full} • ${block.start}–${block.end}`;
+      document.getElementById('noteModalTitle').textContent = block.title;
+      document.getElementById('noteModalTip').textContent = block.tip;
+      document.getElementById('noteTextarea').value = appState.blockNotes[blockId] || '';
+      const modal = document.getElementById('noteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('noteTextarea').focus(), 50);
+    }
+
+    function closeNoteModal() {
+      const modal = document.getElementById('noteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      currentEditingBlockId = null;
+    }
+
+    function saveBlockNote() {
+      if (!currentEditingBlockId) return;
+      const val = document.getElementById('noteTextarea').value.trim();
+      if (val) appState.blockNotes[currentEditingBlockId] = val;
+      else delete appState.blockNotes[currentEditingBlockId];
+      saveState();
+      closeNoteModal();
+      renderDailyTimeline();
+    }
+
+    function clearBlockNote() {
+      if (!currentEditingBlockId) return;
+      delete appState.blockNotes[currentEditingBlockId];
+      saveState();
+      closeNoteModal();
+      renderDailyTimeline();
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetDay() {
+      const schedule = getDaySchedule(selectedDayIdx);
+      schedule.forEach(b => delete appState.completedBlocks[b.id]);
+      saveState();
+      closeResetModal();
+      renderDailyTimeline();
+    }
+
+    // =========================================================================
+    // 9. VIEW 2: WEEKLY VISUAL MAP
+    // =========================================================================
+    function setWeeklyFilter(cat) {
+      weeklyCategoryFilter = cat;
+      renderCategoryFilters('weeklyCategoryFilters', weeklyCategoryFilter, 'setWeeklyFilter');
+      renderWeeklyMap();
+    }
+
+    function renderWeeklyMap() {
+      renderCategoryFilters('weeklyCategoryFilters', weeklyCategoryFilter, 'setWeeklyFilter');
+      const grid = document.getElementById('weeklyGrid');
+      const todayIdx = getTodayIndex();
+
+      grid.innerHTML = DAYS_META.map(d => {
+        const blocks = getDaySchedule(d.idx);
+        const isToday = d.idx === todayIdx;
+        const hasGym = isGymDay(d.idx);
+
+        return `
+          <div class="card-surface rounded-2xl p-3 flex flex-col gap-2 ${isToday ? 'ring-1 ring-emerald-500/40' : ''}">
+            <div class="flex items-center justify-between pb-2 border-b border-white/[0.06]">
+              <button onclick="jumpToDayFromWeekly(${d.idx})" class="text-left cursor-pointer group">
+                <span class="text-xs font-bold ${isToday ? 'text-emerald-400' : 'text-white'} group-hover:underline">${d.full}</span>
+              </button>
+              ${hasGym ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">GYM</span>` : ''}
+            </div>
+            <div class="space-y-1.5 flex-1">
+              ${blocks.map(b => {
+                const cat = CATEGORIES[b.cat];
+                const dimmed = weeklyCategoryFilter !== 'all' && b.cat !== weeklyCategoryFilter;
+                return `
+                  <button onclick="jumpToDayFromWeekly(${d.idx})" class="w-full text-left p-2 rounded-xl border transition-all cursor-pointer ${cat.bg} ${cat.border} ${dimmed ? 'opacity-20 scale-[0.98]' : 'hover:brightness-125'}">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-[10px] font-mono font-bold ${cat.text}">${b.start}–${b.end}</span>
+                    </div>
+                    <p class="text-[11px] font-semibold text-slate-100 leading-snug mt-0.5 line-clamp-2">${b.title}</p>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function jumpToDayFromWeekly(dayIdx) {
+      selectedDayIdx = dayIdx;
+      switchTab('daily');
+      renderDaySelector();
+      renderDailyTimeline();
+    }
+
+    // =========================================================================
+    // 10. VIEW 3: FOCUS TIMER & ANTI-SCROLL HABITS
+    // =========================================================================
+    let timerConfig = { workMins: 40, breakMins: 10 };
+    let timerPhase = 'work'; // 'work' | 'break'
+    let timerTotalSecs = 40 * 60;
+    let timerRemainingSecs = 40 * 60;
+    let timerInterval = null;
+
+    function playSoftBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5 soft tone
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.65);
+      } catch (e) {
+        // Ignore audio errors if blocked
+      }
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(timerRemainingSecs / 60);
+      const s = timerRemainingSecs % 60;
+      document.getElementById('timerDisplay').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+      const circumference = 603.19;
+      const ratio = timerTotalSecs > 0 ? timerRemainingSecs / timerTotalSecs : 0;
+      const ring = document.getElementById('timerRing');
+      ring.style.strokeDashoffset = circumference * (1 - ratio);
+      ring.style.stroke = timerPhase === 'work' ? '#f59e0b' : '#10b981';
+
+      document.getElementById('timerPhaseLabel').textContent = timerPhase === 'work' ? 'ფოკუსი' : 'შესვენება';
+      document.getElementById('timerPhaseLabel').className = `text-xs font-semibold uppercase tracking-wider ${timerPhase === 'work' ? 'text-amber-400' : 'text-emerald-400'}`;
+
+      const btn = document.getElementById('btnTimerToggle');
+      btn.textContent = timerInterval ? 'პაუზა' : 'დაწყება';
+      btn.className = `flex-1 py-3 rounded-xl font-bold text-sm transition-all cursor-pointer shadow-lg ${
+        timerInterval
+          ? 'bg-slate-200 hover:bg-white text-obsidian shadow-white/10'
+          : (timerPhase === 'work' ? 'bg-amber-500 hover:bg-amber-400 text-obsidian shadow-amber-500/20' : 'bg-emerald-500 hover:bg-emerald-400 text-obsidian shadow-emerald-500/20')
+      }`;
+
+      document.getElementById('timerSubHint').textContent = timerInterval
+        ? (timerPhase === 'work' ? 'არ აიღო ტელეფონი!' : 'გაიარე და დაისვენე თვალები')
+        : 'მზადაა დასაწყებად';
+
+      document.getElementById('focusSessionsCount').textContent = appState.focusSessions || 0;
+
+      // Update preset & phase button styles
+      [40, 25, 60].forEach(p => {
+        const el = document.getElementById(`preset-${p}`);
+        const isActive = timerConfig.workMins === p;
+        el.className = `preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+          isActive ? 'bg-amber-500/15 border-amber-500/40 text-amber-300' : 'bg-obsidian border-white/[0.08] text-slate-400 hover:text-white'
+        }`;
+      });
+
+      const wBtn = document.getElementById('btnModeWork');
+      const bBtn = document.getElementById('btnModeBreak');
+      wBtn.className = `px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${timerPhase === 'work' ? 'bg-amber-500/20 text-amber-300' : 'text-slate-400 hover:text-white'}`;
+      bBtn.className = `px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${timerPhase === 'break' ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400 hover:text-white'}`;
+    }
+
+    function setTimerPreset(workMins, breakMins) {
+      stopTimer();
+      timerConfig = { workMins, breakMins };
+      timerPhase = 'work';
+      timerTotalSecs = workMins * 60;
+      timerRemainingSecs = timerTotalSecs;
+      updateTimerUI();
+    }
+
+    function setTimerPhase(phase) {
+      stopTimer();
+      timerPhase = phase;
+      timerTotalSecs = (phase === 'work' ? timerConfig.workMins : timerConfig.breakMins) * 60;
+      timerRemainingSecs = timerTotalSecs;
+      updateTimerUI();
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function toggleTimer() {
+      if (timerInterval) {
+        stopTimer();
+        updateTimerUI();
+        return;
+      }
+      timerInterval = setInterval(() => {
+        if (timerRemainingSecs > 0) {
+          timerRemainingSecs--;
+          updateTimerUI();
+        } else {
+          stopTimer();
+          playSoftBeep();
+          if (timerPhase === 'work') {
+            appState.focusSessions = (appState.focusSessions || 0) + 1;
+            saveState();
+            setTimerPhase('break');
+          } else {
+            setTimerPhase('work');
+          }
+        }
+      }, 1000);
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timerTotalSecs = (timerPhase === 'work' ? timerConfig.workMins : timerConfig.breakMins) * 60;
+      timerRemainingSecs = timerTotalSecs;
+      updateTimerUI();
+    }
+
+    // Anti-Scroll Daily Habits
+    function renderAntiScrollHabits() {
+      const dateKey = getTodayDateKey();
+      const todayHabits = appState.habitsByDate[dateKey] || {};
+      const doneCount = ANTI_SCROLL_RULES.filter(r => todayHabits[r.id]).length;
+      document.getElementById('habitsScore').textContent = `${doneCount} / ${ANTI_SCROLL_RULES.length}`;
+
+      document.getElementById('antiScrollList').innerHTML = ANTI_SCROLL_RULES.map(rule => {
+        const checked = !!todayHabits[rule.id];
+        return `
+          <button onclick="toggleHabit('${rule.id}')" class="w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer ${
+            checked
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+              : 'bg-obsidian border-white/[0.06] text-slate-300 hover:border-white/15'
+          }">
+            <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+              checked ? 'bg-emerald-500 border-emerald-500 text-obsidian' : 'border-white/25'
+            }">
+              ${checked ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
+            </span>
+            <span class="text-xs sm:text-sm font-medium ${checked ? 'line-through opacity-80' : ''}">${rule.text}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleHabit(ruleId) {
+      const dateKey = getTodayDateKey();
+      if (!appState.habitsByDate[dateKey]) appState.habitsByDate[dateKey] = {};
+      appState.habitsByDate[dateKey][ruleId] = !appState.habitsByDate[dateKey][ruleId];
+      saveState();
+      renderAntiScrollHabits();
+    }
+
+    // Top 3 Priorities
+    function loadPriorities() {
+      const list = appState.priorities || ['', '', ''];
+      [0, 1, 2].forEach(i => {
+        const el = document.getElementById(`prio-${i}`);
+        if (el) el.value = list[i] || '';
+      });
+    }
+
+    function savePriorities() {
+      appState.priorities = [0, 1, 2].map(i => document.getElementById(`prio-${i}`).value);
+      saveState();
+    }
+
+    // =========================================================================
+    // 11. VIEW 4: ANALYTICS & STRATEGY (168-HOUR WEEKLY BREAKDOWN)
+    // =========================================================================
+    function renderAnalytics() {
+      const isFourDay = appState.gymMode === 4;
+      const gymHours = isFourDay ? 8.0 : 6.0;
+      const restHours = isFourDay ? 36.25 : 38.25;
+
+      document.getElementById('analyticsModeSubtitle').textContent = isFourDay
+        ? 'რეჟიმი: 4 დღე Gym (მოწინავე — პარასკევის ჩათვლით)'
+        : 'რეჟიმი: 3 დღე Gym (ოპტიმალური ბალანსი)';
+
+      const stats = [
+        { key: 'sleep', label: 'ძილი', hours: 64.0, sub: '≈ 9.1 სთ/დღე', cat: CATEGORIES.sleep },
+        { key: 'rest', label: 'თავისუფალი დრო & კვება', hours: restHours, sub: 'დასვენება და კვება', cat: CATEGORIES.rest },
+        { key: 'school', label: 'სკოლა', hours: 24.75, sub: '5 დღე (33 გაკვ.)', cat: CATEGORIES.school },
+        { key: 'study', label: 'მეცადინეობა', hours: 20.0, sub: 'სახლის სწავლა', cat: CATEGORIES.study },
+        { key: 'tutor', label: 'რეპეტიტორები', hours: 15.0, sub: '3 საგანი', cat: CATEGORIES.tutor },
+        { key: 'gym', label: 'Gym', hours: gymHours, sub: isFourDay ? '4 სესია / კვირა' : '3 სესია / კვირა', cat: CATEGORIES.gym },
+      ];
+
+      // KPI Cards
+      document.getElementById('analyticsKpiGrid').innerHTML = stats.map(s => `
+        <div class="card-surface rounded-2xl p-4 space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full ${s.cat.dot}"></span>
+            <span class="text-xs font-semibold text-slate-400 truncate">${s.label}</span>
+          </div>
+          <p class="text-2xl font-extrabold font-mono text-white">${s.hours} <span class="text-xs font-sans font-medium text-slate-400">სთ</span></p>
+          <p class="text-[11px] text-slate-500">${s.sub}</p>
+        </div>
+      `).join('');
+
+      // Stacked Bar
+      document.getElementById('stackedBar').innerHTML = stats.map(s => {
+        const pct = ((s.hours / 168) * 100).toFixed(2);
+        return `<div style="width: ${pct}%" class="${s.cat.bar} h-full transition-all duration-500" title="${s.label}: ${s.hours} სთ (${pct}%)"></div>`;
+      }).join('');
+
+      // Detailed Horizontal Bars
+      document.getElementById('analyticsBars').innerHTML = stats.map(s => {
+        const pct = ((s.hours / 168) * 100).toFixed(1);
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${s.cat.dot}"></span>
+                <span class="font-semibold text-slate-200">${s.label}</span>
+              </div>
+              <div class="font-mono text-slate-300">
+                <span class="font-bold text-white">${s.hours} სთ</span>
+                <span class="text-slate-500 ml-1">(${pct}%)</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-obsidian border border-white/[0.05] overflow-hidden">
+              <div style="width: ${pct}%" class="${s.cat.bar} h-full rounded-full transition-all duration-500"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 12. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateGymToggleUI();
+      switchTab('daily');
+      renderDaySelector();
+      renderCategoryFilters('dailyCategoryFilters', dailyCategoryFilter, 'setDailyFilter');
+      renderDailyTimeline();
+      updateLiveHero();
+      updateTimerUI();
+      renderAntiScrollHabits();
+      loadPriorities();
+
+      // Refresh live status every 15 seconds
+      setInterval(updateLiveHero, 15000);
+    });
+  </script>
+</body>
+</html>
